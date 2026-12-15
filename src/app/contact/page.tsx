@@ -154,11 +154,14 @@ export default function ContactPage() {
                 </h3>
               </div>
               <p className="text-xs leading-relaxed text-slate-600">
-                Contact <strong>{BUSINESS.contactPerson}</strong> (
-                {BUSINESS.phone}) or{" "}
-                <span className="font-mono bg-industrial-bg px-1 py-0.5 rounded">
-                  [Insert Grievance Officer Email]
-                </span>{" "}
+                Contact <strong>{BUSINESS.contactPerson}</strong> directly by
+                phone or WhatsApp at{" "}
+                <a
+                  href={BUSINESS.phoneHref}
+                  className="font-bold text-borewell hover:underline"
+                >
+                  {BUSINESS.phone}
+                </a>{" "}
                 for personal data access, correction, consent withdrawal, or
                 deletion requests.
               </p>

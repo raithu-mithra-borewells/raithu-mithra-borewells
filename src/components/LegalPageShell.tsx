@@ -82,12 +82,6 @@ export function LegalPageShell({
                   <MapPin className="h-4 w-4 text-borewell shrink-0 mt-0.5" />
                   <span>{BUSINESS.address}</span>
                 </li>
-                <li className="text-xs text-slate-600">
-                  <strong>Grievance Email:</strong>{" "}
-                  <span className="font-mono bg-industrial-bg px-1 py-0.5 rounded">
-                    [Insert Grievance Officer Email]
-                  </span>
-                </li>
               </ul>
               <p className="text-xs text-slate-500 border-t border-industrial-border pt-3">
                 For DPDP data access, correction, consent withdrawal, deletion,

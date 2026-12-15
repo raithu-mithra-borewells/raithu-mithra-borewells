@@ -255,19 +255,13 @@ export default function PrivacyPolicyPage() {
             </span>
           </li>
           <li>
-            <strong>Phone:</strong>{" "}
+            <strong>Phone &amp; WhatsApp:</strong>{" "}
             <a
               href={BUSINESS.phoneHref}
               className="font-bold text-borewell hover:underline"
             >
               {BUSINESS.phone}
             </a>
-          </li>
-          <li>
-            <strong>Grievance Email:</strong>{" "}
-            <span className="font-mono text-xs bg-industrial-bg px-1.5 py-0.5 rounded">
-              [Insert Dedicated Grievance Email Address]
-            </span>
           </li>
           <li>
             <strong>Postal Address:</strong> {BUSINESS.address}
