@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js & OpenNext build outputs
+.next/
+out/
+.open-next/
+.wrangler/
+
+# TypeScript & generated Next.js types
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Environment & Secrets (never commit real secrets)
+.env
+.env*.local
+.env*.production
+.env*.development
+.dev.vars
+*.pem
+!.env.example
+!.dev.vars.example
+
+# Generated Cloudflare types
+cloudflare-env.d.ts
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

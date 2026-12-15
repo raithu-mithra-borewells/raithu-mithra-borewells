@@ -1,0 +1,6 @@
+Contact: tel:+91-9949342474
+Contact: https://raithumithraborewells.in/contact
+Policy: https://raithumithraborewells.in/privacy-policy
+Canonical: https://raithumithraborewells.in/.well-known/security.txt
+Preferred-Languages: en, te
+Expires: 2027-12-31T23:59:59Z
