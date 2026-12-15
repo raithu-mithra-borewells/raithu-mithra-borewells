@@ -1,6 +1,6 @@
 Contact: tel:+91-9949342474
-Contact: https://raithumithraborewells.in/contact
-Policy: https://raithumithraborewells.in/privacy-policy
-Canonical: https://raithumithraborewells.in/.well-known/security.txt
+Contact: https://raithu-mithra-borewells.sudhakarch1133.workers.dev/contact
+Policy: https://raithu-mithra-borewells.sudhakarch1133.workers.dev/privacy-policy
+Canonical: https://raithu-mithra-borewells.sudhakarch1133.workers.dev/.well-known/security.txt
 Preferred-Languages: en, te
 Expires: 2027-12-31T23:59:59Z

@@ -6,7 +6,7 @@ export function getSiteUrl(): string {
   if (configured) {
     return configured.replace(/\/+$/, "");
   }
-  return "https://raithumithraborewells.in";
+  return "https://raithu-mithra-borewells.sudhakarch1133.workers.dev";
 }
 
 interface BuildMetadataOptions {
