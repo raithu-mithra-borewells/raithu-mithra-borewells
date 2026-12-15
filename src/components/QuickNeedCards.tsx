@@ -4,7 +4,6 @@ import {
   ArrowRight,
   CircleDot,
   Home,
-  IndianRupee,
   Phone,
   Sprout,
 } from "lucide-react";
@@ -48,11 +47,11 @@ const QUICK_NEEDS = [
     iconBg: "bg-slate-100",
   },
   {
-    title: "I just want to know the price",
-    telugu: "ధర ఎంత అవుతుంది?",
-    cta: "Get estimate",
+    title: "Site visit or enquiry",
+    telugu: "సైట్ విజిట్ / విచారణ",
+    cta: "Call / WhatsApp",
     href: "/contact",
-    icon: IndianRupee,
+    icon: Phone,
     iconColor: "text-accent-hover",
     iconBg: "bg-accent-light",
   },

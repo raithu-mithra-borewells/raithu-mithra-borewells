@@ -1,36 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "raithu-mithra-borewells",
-  "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-14",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  },
-  "observability": {
-    "enabled": true,
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1
-    },
-    "traces": {
-      "enabled": true,
-      "head_sampling_rate": 0.1
-    }
-  },
-  "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://raithumithraborewells.in",
-    "NEXT_PUBLIC_BUSINESS_PHONE": "9949342474"
-  }
-  // Optional: Bind a Cloudflare D1 database to persist submitted enquiries.
-  // Run: npx wrangler d1 create raithu-mithra-enquiries
-  // Then uncomment and insert your database_id:
-  // "d1_databases": [
-  //   {
-  //     "binding": "ENQUIRY_DB",
-  //     "database_name": "raithu-mithra-enquiries",
-  //     "database_id": "<YOUR_D1_DATABASE_ID>"
-  //   }
-  // ]
+  "pages_build_output_dir": "out"
 }

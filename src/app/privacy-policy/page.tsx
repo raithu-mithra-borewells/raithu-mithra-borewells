@@ -108,8 +108,10 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>Purpose of Processing:</strong> Evaluating site approach,
-            responding by phone/WhatsApp, scheduling borewell drilling rigs, and
-            maintaining service enquiry reference logs (`RMB-*` / `DEL-*`).
+            responding by phone/WhatsApp ({BUSINESS.phone}), and scheduling
+            borewell drilling rigs. Because this is a static website, forms
+            prepare your enquiry directly on your device for WhatsApp or phone
+            submission rather than storing records in a remote web database.
           </li>
           <li>
             <strong>Manner of Exercising Rights:</strong> Submit a request at{" "}
@@ -190,18 +192,18 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul className="list-disc pl-6 space-y-1.5">
           <li>
-            <strong>Cloudflare, Inc.:</strong> Website hosting (Cloudflare
-            Workers), optional enquiry database storage (Cloudflare D1, if
-            bound), and bot protection (Cloudflare Turnstile, if enabled).
+            <strong>Cloudflare Pages / Static Hosting:</strong> Serves the
+            static website files over encrypted HTTPS (TLS) with security headers
+            (`_headers`).
           </li>
           <li>
-            <strong>Notification Delivery Provider:</strong> Email delivery API
-            (Resend, if configured) or owner-configured webhook endpoint.
+            <strong>WhatsApp (Meta Platforms):</strong> When you submit the
+            WhatsApp enquiry form or click a WhatsApp button, your message is
+            opened directly in WhatsApp to communicate with {BUSINESS.phone}.
           </li>
           <li>
-            <strong>WhatsApp (Meta Platforms):</strong> Only when you
-            voluntarily click a WhatsApp button to initiate a chat with{" "}
-            {BUSINESS.phone}.
+            <strong>Phone Network Carrier:</strong> When you tap Call{" "}
+            {BUSINESS.phone}, your device initiates a standard voice call.
           </li>
           <li>
             <strong>Additional Local Processors:</strong>{" "}

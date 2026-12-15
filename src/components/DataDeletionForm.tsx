@@ -7,11 +7,10 @@ import {
   CheckCircle2,
   FileSearch,
   Info,
-  Loader2,
+  MessageCircle,
   Phone,
   RotateCcw,
   ShieldCheck,
-  Send,
 } from "lucide-react";
 import { BUSINESS } from "@/lib/business-data";
 import { CaptchaField, CaptchaState } from "./CaptchaField";
@@ -61,17 +60,13 @@ const INITIAL_STATE: RightsFormState = {
 export function DataDeletionForm() {
   const [form, setForm] = useState<RightsFormState>(INITIAL_STATE);
   const [captcha, setCaptcha] = useState<CaptchaState>({
-    mode: "loading",
-    turnstileToken: "",
-    challengeToken: "",
-    challengeAnswer: "",
-    isReady: false,
+    isValid: false,
+    answer: "",
   });
   const [resetNonce, setResetNonce] = useState(0);
-  const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [referenceId, setReferenceId] = useState<string | null>(null);
+  const [whatsappLink, setWhatsappLink] = useState<string | null>(null);
+  const [summaryText, setSummaryText] = useState<string | null>(null);
   const [browserConsentResetMsg, setBrowserConsentResetMsg] = useState<
     string | null
   >(null);
@@ -94,12 +89,16 @@ export function DataDeletionForm() {
     window.dispatchEvent(new CustomEvent(OPEN_COOKIE_SETTINGS_EVENT));
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
-    setSuccessMsg(null);
-    setReferenceId(null);
+    setWhatsappLink(null);
+    setSummaryText(null);
 
+    if (form.companyWebsite.trim().length > 0) {
+      setErrorMsg("Automated submission rejected.");
+      return;
+    }
     if (form.customerName.trim().length < 2) {
       setErrorMsg("Please enter your full name.");
       return;
@@ -115,51 +114,29 @@ export function DataDeletionForm() {
       setErrorMsg("Please check the authorization confirmation box.");
       return;
     }
-    if (!captcha.isReady) {
-      setErrorMsg("Please complete the human verification (CAPTCHA) check.");
+    if (!captcha.isValid) {
+      setErrorMsg("Please solve the human verification (CAPTCHA) check correctly.");
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const response = await fetch("/api/data-deletion", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          turnstileToken: captcha.turnstileToken,
-          challengeToken: captcha.challengeToken,
-          challengeAnswer: captcha.challengeAnswer,
-        }),
-      });
-      const data = (await response.json()) as {
-        ok?: boolean;
-        message?: string;
-        error?: string;
-        referenceId?: string;
-      };
+    const lines = [
+      `DPDP Data Rights Request — ${BUSINESS.name}`,
+      ``,
+      `Name: ${form.customerName.trim()}`,
+      `Phone Used: ${digits}`,
+      `Request Type: ${form.requestType}`,
+      `Details: ${form.details.trim() || "None specified"}`,
+    ];
+    const compiled = lines.join("\n");
+    const waUrl = `https://wa.me/91${BUSINESS.phone}?text=${encodeURIComponent(
+      compiled
+    )}`;
 
-      if (!response.ok || !data.ok) {
-        setErrorMsg(
-          data.error ||
-            `Could not submit your request online. Please call ${BUSINESS.contactPerson} at ${BUSINESS.phone}.`
-        );
-        return;
-      }
-
-      setSuccessMsg(
-        data.message || "Your DPDP rights request has been received."
-      );
-      if (data.referenceId) setReferenceId(data.referenceId);
-      setForm(INITIAL_STATE);
-    } catch {
-      setErrorMsg(
-        `Network error submitting your request. Please call ${BUSINESS.phone}.`
-      );
-    } finally {
-      setSubmitting(false);
-      setResetNonce((prev) => prev + 1);
-    }
+    setWhatsappLink(waUrl);
+    setSummaryText(compiled);
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    setForm(INITIAL_STATE);
+    setResetNonce((prev) => prev + 1);
   };
 
   return (
@@ -208,9 +185,9 @@ export function DataDeletionForm() {
             Access, Correct, Withdraw Consent, or Delete Data
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            Submit a verified request to receive a summary of your data (Sec.
-            11), update inaccurate details (Sec. 12), withdraw consent (Sec.
-            6(4)), or erase enquiry records (Sec. 12).
+            Prepare your DPDP request to send directly to{" "}
+            <strong>{BUSINESS.contactPerson}</strong> via WhatsApp (
+            {BUSINESS.phone}) or call directly.
           </p>
         </div>
 
@@ -223,8 +200,8 @@ export function DataDeletionForm() {
             />
             <p className="text-slate-700">
               <strong>Collection Notice:</strong> Details entered below are used
-              strictly to verify your identity against prior enquiry records and
-              fulfill your DPDP request. See our{" "}
+              on your device solely to prepare your WhatsApp or phone request to
+              verify your identity and fulfill your DPDP right. See our{" "}
               <Link
                 href="/privacy-policy"
                 className="font-semibold text-borewell hover:underline"
@@ -257,33 +234,52 @@ export function DataDeletionForm() {
           >
             <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold">Request Not Submitted</p>
+              <p className="font-semibold">Please Check Your Request</p>
               <p className="mt-0.5">{errorMsg}</p>
-              <a
-                href={BUSINESS.phoneHref}
-                className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white"
-              >
-                <Phone className="h-3.5 w-3.5" />
-                <span>Call {BUSINESS.phone}</span>
-              </a>
             </div>
           </div>
         )}
 
-        {successMsg && (
+        {whatsappLink && (
           <div
             role="status"
-            className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+            className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950 space-y-3"
           >
-            <CheckCircle2 className="h-5 w-5 text-forest shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold">DPDP Rights Request Logged</p>
-              <p className="mt-0.5">{successMsg}</p>
-              {referenceId && (
-                <p className="mt-1 text-xs font-mono text-emerald-700">
-                  Reference ID: {referenceId}
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-forest shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">
+                  DPDP Request Prepared for {BUSINESS.contactPerson} (
+                  {BUSINESS.phone})
                 </p>
-              )}
+                <p className="mt-0.5 text-xs text-emerald-800">
+                  Send via WhatsApp or call {BUSINESS.phone} directly for prompt
+                  verification.
+                </p>
+              </div>
+            </div>
+            {summaryText && (
+              <pre className="whitespace-pre-wrap rounded-lg border border-emerald-200 bg-white/80 p-3 text-xs text-slate-700 font-sans">
+                {summaryText}
+              </pre>
+            )}
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg bg-forest px-4 py-2 text-xs font-bold text-white hover:bg-forest-dark"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>Send on WhatsApp ({BUSINESS.phone})</span>
+              </a>
+              <a
+                href={BUSINESS.phoneHref}
+                className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white hover:bg-accent-hover"
+              >
+                <Phone className="h-4 w-4" />
+                <span>Call {BUSINESS.phone}</span>
+              </a>
             </div>
           </div>
         )}
@@ -357,7 +353,7 @@ export function DataDeletionForm() {
               htmlFor="delDetails"
               className="block text-sm font-semibold text-navy mb-1.5"
             >
-              Details / Corrections / Reference ID (Optional)
+              Details / Corrections (Optional)
             </label>
             <textarea
               id="delDetails"
@@ -366,7 +362,7 @@ export function DataDeletionForm() {
               onChange={(e) =>
                 setForm((prev) => ({ ...prev, details: e.target.value }))
               }
-              placeholder="Provide your RMB reference ID, corrected name/location, or consent withdrawal details..."
+              placeholder="Include corrected name/location or approximate enquiry date..."
               className="w-full rounded-xl border border-industrial-border bg-industrial-bg/50 px-4 py-3 text-sm text-navy focus:border-borewell focus:bg-white focus:outline-none focus:ring-2 focus:ring-borewell/20"
             />
           </div>
@@ -411,23 +407,22 @@ export function DataDeletionForm() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-navy px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-borewell disabled:opacity-60 transition-colors"
-          >
-            {submitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Submitting Request...</span>
-              </>
-            ) : (
-              <>
-                <Send className="h-4 w-4" />
-                <span>Submit DPDP Rights Request</span>
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-forest-dark transition-colors"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Send via WhatsApp ({BUSINESS.phone})</span>
+            </button>
+            <a
+              href={BUSINESS.phoneHref}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-accent-hover transition-colors"
+            >
+              <Phone className="h-4 w-4" />
+              <span>Call {BUSINESS.phone}</span>
+            </a>
+          </div>
           <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
             <ShieldCheck className="h-4 w-4 text-forest" />
             <span>Unchecked by default • CAPTCHA verified</span>

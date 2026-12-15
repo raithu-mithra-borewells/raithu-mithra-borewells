@@ -2,20 +2,15 @@
   "name": "raithu-mithra-borewells",
   "version": "1.0.0",
   "private": true,
-  "description": "Official website for Raithu Mithra Borewells (Tarigoppula, Warangal, Telangana) built with Next.js App Router and OpenNext for Cloudflare Workers.",
+  "description": "Official static website for Raithu Mithra Borewells (Tarigoppula, Warangal, Telangana) built with Next.js App Router static export for Cloudflare Pages.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf:typegen": "wrangler types --env-interface CloudflareEnv"
+    "pages:deploy": "wrangler pages deploy out --project-name=raithu-mithra-borewells"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "^1.0.0",
     "lucide-react": "^0.487.0",
     "next": "^15.3.3",
     "react": "^19.0.0",

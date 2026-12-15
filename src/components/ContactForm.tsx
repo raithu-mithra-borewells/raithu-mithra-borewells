@@ -7,10 +7,8 @@ import {
   CheckCircle2,
   Info,
   Lock,
-  Loader2,
   MessageCircle,
   Phone,
-  Send,
 } from "lucide-react";
 import {
   BUSINESS,
@@ -44,23 +42,22 @@ const INITIAL_STATE: FormState = {
 export function ContactForm() {
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
   const [captcha, setCaptcha] = useState<CaptchaState>({
-    mode: "loading",
-    turnstileToken: "",
-    challengeToken: "",
-    challengeAnswer: "",
-    isReady: false,
+    isValid: false,
+    answer: "",
   });
   const [resetNonce, setResetNonce] = useState(0);
-  const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [referenceId, setReferenceId] = useState<string | null>(null);
+  const [whatsappLink, setWhatsappLink] = useState<string | null>(null);
+  const [summaryText, setSummaryText] = useState<string | null>(null);
 
   const handleCaptchaChange = useCallback((next: CaptchaState) => {
     setCaptcha(next);
   }, []);
 
   const validate = (): string | null => {
+    if (form.companyWebsite.trim().length > 0) {
+      return "Automated submission rejected.";
+    }
     if (form.customerName.trim().length < 2) {
       return "Please enter your name (at least 2 characters).";
     }
@@ -75,19 +72,19 @@ export function ContactForm() {
       return "Please select the required borewell service.";
     }
     if (!form.consentAccepted) {
-      return "Please check the required DPDP service consent box before submitting.";
+      return "Please check the required DPDP service consent box before continuing.";
     }
-    if (!captcha.isReady) {
-      return "Please complete the human verification (CAPTCHA) check.";
+    if (!captcha.isValid) {
+      return "Please solve the human verification (CAPTCHA) check correctly.";
     }
     return null;
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
-    setSuccessMsg(null);
-    setReferenceId(null);
+    setWhatsappLink(null);
+    setSummaryText(null);
 
     const validationError = validate();
     if (validationError) {
@@ -95,50 +92,30 @@ export function ContactForm() {
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const response = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          turnstileToken: captcha.turnstileToken,
-          challengeToken: captcha.challengeToken,
-          challengeAnswer: captcha.challengeAnswer,
-        }),
-      });
+    const cleanPhone = form.phone.replace(/\D/g, "");
+    const messageLines = [
+      `Hello ${BUSINESS.name} (${BUSINESS.contactPerson}),`,
+      `I would like to request a borewell drilling enquiry:`,
+      ``,
+      `Name: ${form.customerName.trim()}`,
+      `Phone: ${cleanPhone}`,
+      `Location: ${form.location}`,
+      `Service: ${form.service}`,
+      `Details: ${form.message.trim() || "Please call me to discuss site details."}`,
+      `Service Consent: Accepted`,
+      `Marketing Updates Opt-in: ${form.marketingConsent ? "Yes" : "No"}`,
+    ];
 
-      const data = (await response.json()) as {
-        ok?: boolean;
-        message?: string;
-        error?: string;
-        referenceId?: string;
-      };
+    const compiledMessage = messageLines.join("\n");
+    const waUrl = `https://wa.me/91${BUSINESS.phone}?text=${encodeURIComponent(
+      compiledMessage
+    )}`;
 
-      if (!response.ok || !data.ok) {
-        setErrorMsg(
-          data.error ||
-            `We could not record your enquiry right now. Please call ${BUSINESS.contactPerson} directly at ${BUSINESS.phone}.`
-        );
-        return;
-      }
-
-      setSuccessMsg(
-        data.message ||
-          `Thank you! Your enquiry has been received. ${BUSINESS.contactPerson} will contact you shortly.`
-      );
-      if (data.referenceId) {
-        setReferenceId(data.referenceId);
-      }
-      setForm(INITIAL_STATE);
-    } catch {
-      setErrorMsg(
-        `Network error while sending your enquiry. Please call ${BUSINESS.phone} or message on WhatsApp.`
-      );
-    } finally {
-      setSubmitting(false);
-      setResetNonce((prev) => prev + 1);
-    }
+    setWhatsappLink(waUrl);
+    setSummaryText(compiledMessage);
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    setForm(INITIAL_STATE);
+    setResetNonce((prev) => prev + 1);
   };
 
   return (
@@ -150,14 +127,15 @@ export function ContactForm() {
       <div className="mb-5 flex flex-col gap-2">
         <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-forest-light px-3 py-1 text-[11px] font-bold text-forest">
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Secure Form Processing &amp; CAPTCHA Protected</span>
+          <span>Direct WhatsApp &amp; Phone Enquiry • CAPTCHA Protected</span>
         </div>
         <h3 className="text-xl sm:text-2xl font-extrabold text-navy">
           Request Borewell Drilling Enquiry
         </h3>
         <p className="text-sm text-slate-600">
-          Share your site location and borewell requirement. For immediate rig
-          scheduling, call{" "}
+          Fill out your details to send directly to{" "}
+          <strong>{BUSINESS.contactPerson}</strong> on WhatsApp (
+          <strong>{BUSINESS.phone}</strong>) or call{" "}
           <a
             href={BUSINESS.phoneHref}
             className="font-bold text-borewell hover:underline"
@@ -180,23 +158,22 @@ export function ContactForm() {
               Personal Data Collection Notice (DPDP Act, 2023 — Section 5)
             </p>
             <p className="text-slate-700">
-              <strong>Data Collected &amp; Purpose:</strong> {BUSINESS.name}{" "}
-              collects your name, mobile number, location, and borewell enquiry
-              details solely to respond to your request and coordinate rig
-              scheduling. Details may be processed via configured hosting/email
-              infrastructure (see our{" "}
+              <strong>Data Collected &amp; Purpose:</strong> Your name, mobile
+              number, location, and borewell enquiry details are formatted on
+              your device solely to send to {BUSINESS.name} via WhatsApp or
+              phone call ({BUSINESS.phone}) for rig scheduling. No hidden
+              server database stores this form. See our{" "}
               <Link
                 href="/privacy-policy"
                 className="font-semibold text-borewell hover:underline"
               >
                 DPDP Privacy Policy
               </Link>
-              ).
+              .
             </p>
             <p className="text-slate-700">
               <strong>Your Rights &amp; Grievance Redressal:</strong> You can
-              access, correct, withdraw consent, or request deletion of your
-              data anytime at{" "}
+              request access, correction, consent withdrawal, or deletion at{" "}
               <Link
                 href="/data-deletion"
                 className="font-semibold text-borewell hover:underline"
@@ -232,44 +209,52 @@ export function ContactForm() {
         >
           <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold">Enquiry Not Submitted</p>
+            <p className="font-semibold">Please Check Your Details</p>
             <p className="mt-0.5">{errorMsg}</p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <a
-                href={BUSINESS.phoneHref}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white"
-              >
-                <Phone className="h-3.5 w-3.5" />
-                <span>Call {BUSINESS.phone}</span>
-              </a>
-              <a
-                href={BUSINESS.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-forest px-3 py-1.5 text-xs font-bold text-white"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                <span>WhatsApp</span>
-              </a>
-            </div>
           </div>
         </div>
       )}
 
-      {successMsg && (
+      {whatsappLink && (
         <div
           role="status"
-          className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+          className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950 space-y-3"
         >
-          <CheckCircle2 className="h-5 w-5 text-forest shrink-0 mt-0.5" />
-          <div>
-            <p className="font-bold">Enquiry Submitted Successfully</p>
-            <p className="mt-0.5">{successMsg}</p>
-            {referenceId && (
-              <p className="mt-1 text-xs font-mono text-emerald-700">
-                Reference ID: {referenceId}
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="h-5 w-5 text-forest shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold">
+                WhatsApp Enquiry Prepared for {BUSINESS.contactPerson} (
+                {BUSINESS.phone})
               </p>
-            )}
+              <p className="mt-0.5 text-xs text-emerald-800">
+                If WhatsApp did not open automatically, click the button below
+                to send your message, or call directly.
+              </p>
+            </div>
+          </div>
+          {summaryText && (
+            <pre className="whitespace-pre-wrap rounded-lg border border-emerald-200 bg-white/80 p-3 text-xs text-slate-700 font-sans">
+              {summaryText}
+            </pre>
+          )}
+          <div className="flex flex-wrap gap-2.5">
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-forest px-4 py-2 text-xs font-bold text-white hover:bg-forest-dark"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Open WhatsApp ({BUSINESS.phone})</span>
+            </a>
+            <a
+              href={BUSINESS.phoneHref}
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white hover:bg-accent-hover"
+            >
+              <Phone className="h-4 w-4" />
+              <span>Call {BUSINESS.phone}</span>
+            </a>
           </div>
         </div>
       )}
@@ -429,8 +414,8 @@ export function ContactForm() {
               >
                 Terms &amp; Conditions
               </Link>
-              , and I consent to {BUSINESS.name} processing my enquiry details
-              to contact me by phone or WhatsApp regarding this request.{" "}
+              , and I consent to {BUSINESS.name} using my details to contact me
+              by phone or WhatsApp ({BUSINESS.phone}) regarding this request.{" "}
               <span className="text-red-600">*</span>
             </span>
           </label>
@@ -460,31 +445,30 @@ export function ContactForm() {
       </div>
 
       <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <button
-          type="submit"
-          disabled={submitting}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-navy px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-borewell disabled:opacity-60 transition-colors"
-        >
-          {submitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Submitting Enquiry...</span>
-            </>
-          ) : (
-            <>
-              <Send className="h-4 w-4" />
-              <span>Submit Borewell Enquiry</span>
-            </>
-          )}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="submit"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-forest-dark transition-colors"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span>Send via WhatsApp ({BUSINESS.phone})</span>
+          </button>
+          <a
+            href={BUSINESS.phoneHref}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-accent-hover transition-colors"
+          >
+            <Phone className="h-4 w-4" />
+            <span>Call {BUSINESS.phone}</span>
+          </a>
+        </div>
 
         <p className="text-xs text-slate-500">
-          Access, correct, delete data or withdraw consent:{" "}
+          DPDP Rights:{" "}
           <Link
             href="/data-deletion"
             className="font-semibold text-borewell hover:underline"
           >
-            DPDP Data Rights Portal
+            Access / Delete Data
           </Link>
         </p>
       </div>
