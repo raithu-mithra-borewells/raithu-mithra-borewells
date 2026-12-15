@@ -8,6 +8,7 @@
     "build": "next build",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy",
     "pages:deploy": "wrangler pages deploy out --project-name=raithu-mithra-borewells"
   },
   "dependencies": {

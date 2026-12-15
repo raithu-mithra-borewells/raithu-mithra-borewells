@@ -2,5 +2,14 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "raithu-mithra-borewells",
   "compatibility_date": "2026-12-14",
-  "pages_build_output_dir": "out"
+  "assets": {
+    "directory": "./out"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  }
 }
